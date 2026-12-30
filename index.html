@@ -562,7 +562,7 @@ body:has(#fieldbook[open]) :is(#incoming,#dayHud,#minimap,#guide,#interact,#home
 }
 /* Thumb controls live inside the game surface, separate from the camera. */
 #touchPad, .guideRows.touchGuide {display:none}
-.touchGame :is(#keys,#startHints,#onFoot,#mapToggle kbd,.phoneKey kbd,#interact kbd,#more kbd,#homeActions kbd,#getUp kbd,#visitPlace kbd,#leavePlace kbd,#atlas kbd,.guideRows:not(.touchGuide)){display:none!important}
+.touchGame :is(#keys,#startHints,#onFoot,#mapToggle kbd,.phoneKey kbd,#interact kbd,#more kbd,#homeActions kbd,#getUp kbd,#visitPlace kbd,#leavePlace kbd,#atlas kbd,#incoming .openHint kbd,#phone kbd,#fieldbook kbd,.guideRows:not(.touchGuide)){display:none!important}
 .touchGame .guideRows.touchGuide{display:grid}
 .touchGame{--leftPad:max(18px,env(safe-area-inset-left));--rightPad:max(18px,env(safe-area-inset-right));--basePad:max(32px,calc(14px + env(safe-area-inset-bottom)));--stick:clamp(94px,26vmin,120px);--mr:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--mt:max(10px,env(safe-area-inset-top));-webkit-user-select:none}
 .touchGame #touchPad:not([hidden]){position:fixed;inset:0;z-index:6;display:block;pointer-events:none;user-select:none;-webkit-touch-callout:none}
@@ -603,7 +603,7 @@ body:has(#fieldbook[open]) :is(#incoming,#dayHud,#minimap,#guide,#interact,#home
  .touchGame #rideActions #rideBrake{width:53px;height:53px}
  .touchGame #rideActions #rideToggle{width:46px;height:46px}
  .touchGame :is(#visitPlace,#interact,#recovery),.touchGame:has(#incoming:not([hidden])) #interact{bottom:var(--basePad);max-width:calc(100vw - 2 * var(--mr) - 278px);font-size:13px}
- .touchGame #incoming{top:28%;width:min(320px,48vw)}
+ .touchGame #incoming{top:var(--mt);left:auto;right:calc(var(--mr) + var(--mw) + 8px);margin:0;width:min(300px,38vw)}
  .touchGame #place{display:none}
  .touchGame #dayHud{max-width:36vw}
  .touchGame #dayTitle{font-size:16px}
@@ -20349,6 +20349,18 @@ function between(a,b,pole,bone){
   pole.addScaledVector(k,-pole.dot(k)).normalize();
   return a.clone().lerp(b,.5).addScaledVector(pole,Math.sqrt(Math.max(.0002,bone*bone-.25*d*d)));
 }
+// Two different bone lengths keep the cuff at the wrist throughout the
+// stride. Point the elbows back along the walk, with a small coat clearance.
+function walkingElbow(shoulder,wrist,side){
+  const axis=wrist.clone().sub(shoulder),d=Math.min(.58,axis.length());
+  axis.normalize();
+  wrist.copy(shoulder).addScaledVector(axis,d);
+  const along=(.305**2-.276**2+d*d)/(2*d);
+  const back=V(.15*side,-.35,-1);
+  back.addScaledVector(axis,-axis.dot(back)).normalize();
+  return shoulder.clone().addScaledVector(axis,along)
+    .addScaledVector(back,Math.sqrt(Math.max(0,.305**2-along**2)));
+}
 function dish(s,x,h,z,r,tint){
   latheAt(s,x,z,[[h,r*.81,r*.81],[h+6,r,r],[h+9,r*.99,r*.99],[h+9,1,1]],tint);
 }
@@ -20400,7 +20412,7 @@ function resident(role,seed,person=null){
   const eyes=model&&head.getObjectByName('Eyes'),lips=model&&head.getObjectByName('Lips');
   const style={Sanem:[1.18,-1,.26],Esed:[.93,1,.16],William:[1.02,1,.21],Helga:[.86,-1,.18]}[person];
   let voice=0,lastTime;
-  const prop=accessory(role,n);
+  const prop=accessory(role,n),pedestrian=!model&&(role==='walker'||role==='shopper');
   const scale=model?.scale??(apron?1:seated?.97:.939+rand(seed*33)*.123);
   body.scale.setScalar(scale);body.name=person??'Resident · '+role;body.add(torso,head);
   if(prop)body.add(prop);
@@ -20489,6 +20501,14 @@ function resident(role,seed,person=null){
       shoe.position.copy(end);shoe.rotation.set(f.pitch*walking,side*.08,0);
       const shoulder=there(side*(model?(person==='William'?.193:.163):woman?.179:.199),.369,.008);
       let h=V(side*.25+.018*sway,lift-.165+(.039+.026*Math.cos(u*TAU-.24)**2)*walking+.171*run,.065+.09*run-(.176+.109*jog)*Math.cos(u*TAU-.2)*walking+.022*Math.sin(t*2));
+      if(pedestrian){
+        const bag=prop&&side===1&&!jog;
+        const swing=-Math.cos(u*TAU-.18)*walking;
+        // A laden hand stays clear of the hip, with less swing than the free arm.
+        const y=bag?.562:.555-.028*walking-.162*run-.035*swing*swing;
+        h.set(side*(bag?.292:.239)+.018*sway,shoulder.y-y,
+          .056+.128*run+(.183+.055*jog)*swing*(bag?.37:1)+.012*Math.sin(t*2));
+      }
       if(seated)h.set(side*.174,.846,.464-.079*act);
       if(seated&&side===1)h.set(.188-.147*sip,.856+.203*sip,.461-.263*sip);
       if(browse&&side<0)h.lerp(V(-.21+.112*Math.sin(t),1.08+.126*Math.sin(t*.79),.507),.18*browse+.82*reach);
@@ -20521,7 +20541,7 @@ function resident(role,seed,person=null){
         h.y+=accent*(seated?.145:style[2]+.13);
         h.z+=accent*(seated?-.076:.26);
       }
-      const elbow=between(shoulder,h,V(side*(model?.35:.79),-.57,-1),model?.294:.312);
+      const elbow=pedestrian?walkingElbow(shoulder,h,side):between(shoulder,h,V(side*(model?.35:.79),-.57,-1),model?.294:.312);
       align(upper,shoulder,elbow,.305);align(arm,elbow,h,.276);
       hand.position.copy(h);hand.rotation.x=work?-.92:seated&&model?-1.27:-.12-1.11*accent;
       hand.rotation.z=side*.34*accent;
