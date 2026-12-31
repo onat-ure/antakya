@@ -23322,12 +23322,11 @@ class MiniMap{
 
 return {MiniMap};
 })();
-const {cornerPhrase,cornerAnswer,restoreMessages,replyFor,sendReply,storyMessages,deliverReplies,markRead}=(()=>{
+const {cornerAnswer,restoreMessages,replyFor,sendReply,storyMessages,deliverReplies,markRead}=(()=>{
 // Incoming texts are tied to the story, independently of the spoken lines.
 // A reply can be sent from the phone. Moving on completes the scripted exchange.
 // Sanem reads this very message aloud when Caroline shows her the phone.
-const cornerPhrase='İki dakikaya oradayım';
-const cornerAnswer='Az daha “'+cornerPhrase.toLocaleLowerCase('tr')+'” yazıyordum.';
+const cornerAnswer='Az daha “iki dakikaya oradayım” yazıyordum.';
 const exchanges={
  morning:{peer:'Sanem',text:'Günaydın canım, dört gibi Affan’da mıyız? Defterini de getir, merak ettim.',
    reply:'Getiririm. Kim önce giderse yer tutsun.',by:'desk',
@@ -23336,10 +23335,10 @@ const exchanges={
  tea:{peer:'Esed',text:'Saray’dan geçersen bizim köşeyi çeker misin? Merak ettim.'},
  corner:{peer:'Esed',photo:'corner',text:'Çektim canım. Baksana, vitrin bile aynı.',
    answer:cornerAnswer},
- send:{peer:'Helga',photo:'dogs',text:'Anne, bak kime rastladım!',
+ send:{peer:'Helga',photo:'dogs',text:'Anne, Mia’nın yanındaki bizim Maya’nın kızıymış! Adını da Maya koymuşlar.',
    answer:'Aynı annesi olmuş. Benim için de sev biraz.'},
- bridge:{peer:'Sanem',photo:'asi',text:'Köprüye geldim bile. Haftaya pazar buluşalım mı üçümüz?',
-   answer:'Olur canım, Esed’e ben yazayım. Bizim köşede o zaman :)'},
+ bridge:{peer:'Sanem',photo:'asi',text:'Bak, köprüden nasıl görünüyor. İyi ki buluştuk bugün.',
+   answer:'Bana da çok iyi geldi canım :)'},
  asi:{peer:'Helga',text:'Dönüşte katıklı ekmek de alır mısın? Bir de fındık…',
    reply:'Aldım anne, taze fındık çantamda!',by:'bread'},
  lights:{peer:'William',text:'Eve gelirken haber ver, kapıyı açayım.',
@@ -23427,7 +23426,7 @@ function markRead(day,peer){
  return changed;
 }
 
-return {cornerPhrase,cornerAnswer,restoreMessages,replyFor,sendReply,storyMessages,deliverReplies,markRead};
+return {cornerAnswer,restoreMessages,replyFor,sendReply,storyMessages,deliverReplies,markRead};
 })();
 const {entrance,groundAreas,insideGround,kitchenPoint,kitchenView,entryHall,hallGuide}=(()=>{
 // Front door at +Z. Facing into the house, +X is the player's right.
@@ -23658,7 +23657,7 @@ const rooms={up:'Caroline’in odası',down:'Bizim ev',cellar:'Bodrum',garden:'E
 const deskPages=[
   {title:'Kent hafızası',lines:['Antakya’yı ezberden','çizsem önce Asi’yi,','sonra annemle yürüdüğüm','o dar kaldırımı çizerim.']},
   {title:'Yeniden inşa',lines:['Bizim sokağı yeniden','inşa etsem önce Nil’e','sorardım. Yazın akşam','serinliğinde sandalyeleri','nereye çıkarırdınız?']},
-  {title:'Bizim köşe',lines:['“'+cornerPhrase+'.”','Esed’in yazdığı o cümleyi','Sanem sesli okudu.','Şimdi bu iki fotoğrafa','bakınca ikisinin de','sesini duyuyorum.']}
+  {title:'Bizim köşe',lines:['Sabah Esed’in yazdığı','mesajı öğleden sonra','Sanem sesli okudu.','Şimdi bu iki fotoğrafa','bakınca ikisinin de','sesini duyuyorum.']}
 ];
 const pageText=i=>deskPages[i].lines.join(' ');
 const affanNote='Defterde sokağın adı bile yok. Sanem hangi köşeyi yazdığımı hemen anladı.';
@@ -23722,13 +23721,9 @@ const sundayStops=[
     'Caroline|Olur. Al, defteri de getirdim.',
     'Sanem|“Köşede beklerim.” Saray’daki mi?',
     'Caroline|Evet. Sabah fotoğrafını çekip Esed’e attım. Bak ne yazdı.',
-    'Sanem|'+cornerAnswer,
-    'Caroline|Bir daha söylesene.',
-    'Sanem|'+cornerPhrase+'.',
-    'Caroline|Aynı Esed gibi söyledin ya.',
-    'Sanem|Özledim ben onu. Bir ara üçümüz oturalım yine.']],
-  ['asi','Üçümüz','city',-4,11.55,1035,'Köprüden Asi’yi çekip Sanem’e gönder',[
-    'Caroline|Yine “bir ara” dedik. Dur, Sanem’e yazayım da öyle kalmasın.']],
+    'Sanem|'+cornerAnswer]],
+  ['asi','Köprüden bakınca','city',-4,11.55,1035,'Köprüden Asi’yi çekip Sanem’e gönder',[
+    'Caroline|Şu ışığa bak. Bunu Sanem’e de atayım.']],
   ['bread','Ekmek hâlâ sıcakken','city',214,-33,1068,'Dönüşte katıklı ekmek al',[
     'Caroline|Bir tane katıklı ekmek lütfen, eve götüreceğim.',
     'Fırıncı|Yeni çıktı. Sıcakken poşeti kapatma.']],
@@ -23793,7 +23788,8 @@ function readSunday(){
        if(title==='Affan’da Bir Akşamüstü'||title==='Bizim masa'){
          note[0]=actions.affan.title;note[1]=affanNote;
        }
-       if(body.startsWith('Bir haritada iki nokta')||body.startsWith('Ben masayı hatırladım,')){
+       if(body.startsWith('Bir haritada iki nokta')||body.startsWith('Ben masayı hatırladım,')||
+          (title===deskPages[2].title&&body.endsWith('ikisinin de sesini duyuyorum.'))){
          note[0]=deskPages[2].title;note[1]=pageText(2);
        }
        if(body.startsWith('Annemin bir randevu')||body.startsWith('Annemin küçük bir kâğıda yazdığı')||body.startsWith('Annemin alışveriş listesini.')){
