@@ -553,6 +553,11 @@ body:has(#fieldbook[open]) :is(#incoming,#dayHud,#minimap,#guide,#interact,#home
 #leaves .bookplate h2{line-height:1.25;margin:0;color:#24485b;letter-spacing:-.025em}
 #leaves .bookplate .cityName{color:#983826;margin-top:.2em;font-size:1.18em}
 #leaves .bookplate canvas{display:block;position:static;width:min(96%,282px);height:auto;margin:1.4em auto .9em}
+#leaves .bookplate:has(.cornerPhotos){margin-top:.25em}
+#leaves .cornerPhotos{display:flex;align-items:center;gap:3%;margin:1em auto 0;max-width:305px}
+#leaves .cornerPhotos img{width:48.5%;height:auto;aspect-ratio:1.48;object-fit:cover;box-sizing:border-box;border:4px solid #fffdf3;box-shadow:0 2px 5px #4126124d;transform:rotate(-4deg)}
+#leaves .cornerPhotos img+img{transform:rotate(6deg)}
+#leaves .bookplate .cornerPhotos+canvas{margin:.8em auto .3em}
 #leaves .bookplate .signed{text-align:right;font-size:1.12em;margin-right:9%}
 @media(max-width:620px){
  #leaves:has(.bookplate){display:flex;flex-direction:column}
@@ -23317,21 +23322,24 @@ class MiniMap{
 
 return {MiniMap};
 })();
-const {restoreMessages,replyFor,sendReply,storyMessages,deliverReplies,markRead}=(()=>{
+const {cornerPhrase,cornerAnswer,restoreMessages,replyFor,sendReply,storyMessages,deliverReplies,markRead}=(()=>{
 // Incoming texts are tied to the story, independently of the spoken lines.
 // A reply can be sent from the phone. Moving on completes the scripted exchange.
+// Sanem reads this very message aloud when Caroline shows her the phone.
+const cornerPhrase='İki dakikaya oradayım';
+const cornerAnswer='Az daha “'+cornerPhrase.toLocaleLowerCase('tr')+'” yazıyordum.';
 const exchanges={
- morning:{peer:'Sanem',text:'Günaydın canım, dörtte Affan’da mıyız? Gelirken defterini de getir, merak ettim.',
-   reply:'Getiririm. Benden önce gidersen bizim masayı kap olur mu?',by:'desk',
-   answer:'Ben de tam onu diyecektim :)'},
+ morning:{peer:'Sanem',text:'Günaydın canım, dört gibi Affan’da mıyız? Defterini de getir, merak ettim.',
+   reply:'Getiririm. Kim önce giderse yer tutsun.',by:'desk',
+   answer:'Anlaştık :)'},
  mia:{peer:'William',text:'Çok yeme, öğlen Pöç’teyiz.'},
  tea:{peer:'Esed',text:'Saray’dan geçersen bizim köşeyi çeker misin? Merak ettim.'},
  corner:{peer:'Esed',photo:'corner',text:'Çektim canım. Baksana, vitrin bile aynı.',
-   answer:'Az daha “iki dakikaya oradayım” yazıyordum.'},
+   answer:cornerAnswer},
  send:{peer:'Helga',photo:'dogs',text:'Anne, bak kime rastladım!',
    answer:'Aynı annesi olmuş. Benim için de sev biraz.'},
- bridge:{peer:'Sanem',photo:'asi',text:'Buraya kadar yarışırdık ya, hatırlıyor musun?',
-   answer:'Unutur muyum? O ağır çantamı sana taşıtacağım diye nasıl koşardım :)'},
+ bridge:{peer:'Sanem',photo:'asi',text:'Köprüye geldim bile. Haftaya pazar buluşalım mı üçümüz?',
+   answer:'Olur canım, Esed’e ben yazayım. Bizim köşede o zaman :)'},
  asi:{peer:'Helga',text:'Dönüşte katıklı ekmek de alır mısın? Bir de fındık…',
    reply:'Aldım anne, taze fındık çantamda!',by:'bread'},
  lights:{peer:'William',text:'Eve gelirken haber ver, kapıyı açayım.',
@@ -23419,7 +23427,7 @@ function markRead(day,peer){
  return changed;
 }
 
-return {restoreMessages,replyFor,sendReply,storyMessages,deliverReplies,markRead};
+return {cornerPhrase,cornerAnswer,restoreMessages,replyFor,sendReply,storyMessages,deliverReplies,markRead};
 })();
 const {entrance,groundAreas,insideGround,kitchenPoint,kitchenView,entryHall,hallGuide}=(()=>{
 // Front door at +Z. Facing into the house, +X is the player's right.
@@ -23650,10 +23658,10 @@ const rooms={up:'Caroline’in odası',down:'Bizim ev',cellar:'Bodrum',garden:'E
 const deskPages=[
   {title:'Kent hafızası',lines:['Antakya’yı ezberden','çizsem önce Asi’yi,','sonra annemle yürüdüğüm','o dar kaldırımı çizerim.']},
   {title:'Yeniden inşa',lines:['Bizim sokağı yeniden','inşa etsem önce Nil’e','sorardım. Yazın akşam','serinliğinde sandalyeleri','nereye çıkarırdınız?']},
-  {title:'Bir kâse, iki kaşık',lines:['Ben masayı hatırladım,','Sanem ikinci kaşığı.','Birimizin unuttuğu','öbüründe kalıyor.','Biz birbirimize anlattıkça','Antakya’nın hafızası','kaybolmaz.']}
+  {title:'Bizim köşe',lines:['“'+cornerPhrase+'.”','Esed’in yazdığı o cümleyi','Sanem sesli okudu.','Şimdi bu iki fotoğrafa','bakınca ikisinin de','sesini duyuyorum.']}
 ];
 const pageText=i=>deskPages[i].lines.join(' ');
-const affanNote='Okul çıkışı ceplerimizdeki bozuklukları şu masaya dökerdik. Bir haytalıya anca yeterdi. İkinci kaşığı istememize gerek bile kalmazdı.';
+const affanNote='Defterde sokağın adı bile yok. Sanem hangi köşeyi yazdığımı hemen anladı.';
 const kunefeNote='Küçükken abimle künefenin bir lokması için bile didişirdik. Bugün büyük parçayı önüme itti. Ben de son lokmayı ona bıraktım.';
 const sundayStops=[
   ['morning','Günaydın, Mia','up',1.6,-1.25,480,'Mia’ya mamasını ver',[
@@ -23709,24 +23717,23 @@ const sundayStops=[
     'William|Al, bu sefer büyüğü senin. Ben buradan eve geçerim.']],
   ['copper','Son lokma abimin','city',225.02,-109.43,882,'Bakır tepsileri fotoğrafla',[
     'Defter|'+kunefeNote]],
-  ['affan','Bizim masa','city',178.28,412.44,975,'Sanem’le Affan’da haytalı ye',[
-    'Sanem|Caroline, buradayım! Çantanı versene, yanıma koyayım.',
-    'Caroline|Bizim masayı da kapmışsın. Sağ ol canım.',
-    'Sanem|Az kalsın yine “Bir haytalı, iki kaşık” diyecektim.',
-    'Caroline|Okul çıkışı ceplerimizdeki bozuklukları şu masaya dökerdik ya. Bir taneye anca yeterdi.',
-    'Sanem|Sen de dondurmayı kaşıkla tam ortadan ikiye bölerdin.',
-    'Caroline|Çünkü ben daha oturmadan yarısını yerdin!',
-    'Sanem|O kadar da değildi ya! Getirdin mi defteri?',
-    'Caroline|Al, bak. Şurası Asi. Bu sayfaya da bizim masayı çizeceğim.',
-    'Sanem|O zaman tek kâse çiz. İkinci kaşığı da unutma, olur mu?']],
-  ['asi','Asi’nin sesi','city',-4,11.55,1035,'Ata Köprüsü’nden Asi’yi fotoğrafla',[
-    'Caroline|Sanem’le okuldan çıkınca köprüye kadar yarışırdık. Kaybeden çantaları taşırdı.',
-    'Caroline|Dur, bir fotoğrafını çekip Sanem’e atayım. Bakalım hatırlayacak mı?']],
+  ['affan','Sanem’le Affan’da','city',178.28,412.44,975,'Sanem’le haytalı ye',[
+    'Sanem|Buradayım canım! Sana da haytalı söyleyeyim mi?',
+    'Caroline|Olur. Al, defteri de getirdim.',
+    'Sanem|“Köşede beklerim.” Saray’daki mi?',
+    'Caroline|Evet. Sabah fotoğrafını çekip Esed’e attım. Bak ne yazdı.',
+    'Sanem|'+cornerAnswer,
+    'Caroline|Bir daha söylesene.',
+    'Sanem|'+cornerPhrase+'.',
+    'Caroline|Aynı Esed gibi söyledin ya.',
+    'Sanem|Özledim ben onu. Bir ara üçümüz oturalım yine.']],
+  ['asi','Üçümüz','city',-4,11.55,1035,'Köprüden Asi’yi çekip Sanem’e gönder',[
+    'Caroline|Yine “bir ara” dedik. Dur, Sanem’e yazayım da öyle kalmasın.']],
   ['bread','Ekmek hâlâ sıcakken','city',214,-33,1068,'Dönüşte katıklı ekmek al',[
     'Caroline|Bir tane katıklı ekmek lütfen, eve götüreceğim.',
     'Fırıncı|Yeni çıktı. Sıcakken poşeti kapatma.']],
   ['lights','Aynı köşe, akşamüstü','city',14,157,1098,'Saray’ın ışıkları altında bir kare çek',[
-    'Defter|Sabah Esed’e gönderdiğim köşe. Aynı taşlar, aynı vitrinler. Şimdi herkes biraz daha yavaş yürüyor.']],
+    'Defter|Sabah Esed’e gönderdiğim köşe. Vitrinlerin ışıkları yanınca bir daha çektim.']],
   ['home','Hadi eve, Mia','city',-1.82,189.18,1138,'Bisikletle Defne’ye dön',[
     'Caroline|Hadi Mia, eve dönüyoruz.']],
   ['dinner','Sofraya yetiştim','down',...kitchenPoint(-3.75,-2.1),1170,'Alışverişi bırak ve sofraya otur',[
@@ -23734,10 +23741,9 @@ const sundayStops=[
     'William|Şimdi anladım bugün niye kırk kere mesaj attığını.',
     'Caroline|Fotoğrafları da göstereceğim. Önce şu ekmeği bölüşelim.']],
   ['journal','Bir şehrin hafızası','up',-1.15,-2.033,1245,'Defterine günün son notlarını yaz',[
-    'Caroline|Sabah şuraya bir soru yazmıştım. “Bir şehri hatırladığımızda, aslında neyi hatırlarız?”',
-    'Defter|Annemin alışveriş listesini. Kilisede gözüm kapalı bulduğum yerimizi. Abimin künefenin büyük parçasını önüme itişini. Köprüden eve iki çantayla yürüdüğümü.',
-    'Caroline|Bizim masayı da şuraya çizeyim. Sanem ne demişti?',
-    'Caroline|Bir kâse, iki kaşık. Tamam canım, unutmadım.',
+    'Caroline|Sabah ne yazmıştım? “Bir şehri hatırladığımızda, aslında neyi hatırlarız?”',
+    'Defter|Annemin kilisede “Buradayız kızım” deyişini. Abimin künefeyi bölüp büyük parçayı önüme itişini.',
+    'Caroline|Dur, sabah çektiğimi de yanına koyayım.',
     'Defter|'+pageText(2)]]]
 const sundaySides=[
   ['oruk','Oruklar soğumadan','down',...kitchenPoint(-3.75,-2.1),502,'Oruk tabağını al',[
@@ -23777,16 +23783,25 @@ function readSunday(){
    if(saved&&Array.isArray(saved.done)&&rooms[saved.zone]&&Array.isArray(saved.notes)&&
       saved.album&&Number.isFinite(saved.time)){
      if(!Array.isArray(saved.skip))saved.skip=[];
-     // Bring the closing entry in older game saves in line with breakfast.
-     for(const note of saved.notes)if(typeof note?.[1]==='string'&&(note[1].startsWith('Annemin bir randevu')||note[1].startsWith('Annemin küçük bir kâğıda yazdığı'))){
-       note[1]=actions.journal.lines[1].split('|')[1];
-     }
-     for(const note of saved.notes)if(note?.[0]==='Künefe Molası'&&note[1]?.startsWith('Kaşığın tepsiye')){
-       note[0]=actions.copper.title;note[1]=kunefeNote;
-     }
+     // Keep the original time, map pin and reading order in existing notebooks.
      for(const note of saved.notes){
-       if(note?.[0]==='Affan’da Bir Akşamüstü'){note[0]=actions.affan.title;note[1]=affanNote}
-       if(note?.[1]?.startsWith('Bir haritada iki nokta')){note[0]=deskPages[2].title;note[1]=pageText(2)}
+       if(!Array.isArray(note)||typeof note[1]!=='string')continue;
+       const [title,body]=note;
+       if(title==='Künefe Molası'&&body.startsWith('Kaşığın tepsiye')){
+         note[0]=actions.copper.title;note[1]=kunefeNote;
+       }
+       if(title==='Affan’da Bir Akşamüstü'||title==='Bizim masa'){
+         note[0]=actions.affan.title;note[1]=affanNote;
+       }
+       if(body.startsWith('Bir haritada iki nokta')||body.startsWith('Ben masayı hatırladım,')){
+         note[0]=deskPages[2].title;note[1]=pageText(2);
+       }
+       if(body.startsWith('Annemin bir randevu')||body.startsWith('Annemin küçük bir kâğıda yazdığı')||body.startsWith('Annemin alışveriş listesini.')){
+         note[1]=actions.journal.lines[1].split('|')[1];
+       }
+       if(title===actions.lights.title&&body.startsWith('Sabah Esed’e gönderdiğim köşe.')){
+         note[1]=actions.lights.lines[0].split('|')[1];
+       }
      }
      // Update the original prompt in place without changing the save's time
      // or discarding notes from the rest of the day.
@@ -23842,42 +23857,66 @@ function advanceSunday(d,seconds){
 
 return {rooms,deskPages,sundayStops,sundaySides,actions,purchases,photos,dayKey,clockText,readSunday,newSunday,nextTask,completeTask,advanceSunday};
 })();
-const {haytaliSketch,interiorDetails}=(()=>{
+const {saraySketch,interiorDetails}=(()=>{
 
 // Both the animated desk and the open book use these same pen strokes.
 // Coordinates are in a 320 by 128 sketch at the foot of the last page.
 const sketchStrokes=(()=>{
  const strokes=[];
- const line=(...points)=>strokes.push(points);
- const arc=(x,y,rx,ry,a=0,b=TAU,tilt=0)=>{
-   const path=[],n=Math.ceil(Math.abs(b-a)*9);
-   for(let i=0;i<=n;i++){
-     const t=mix(a,b,i/n),u=rx*Math.cos(t),v=ry*Math.sin(t);
-     path.push([x+u+tilt*v+.45*Math.sin(t*4),y+v+.8*Math.cos(t*3)]);
+ // Resample the ink so a long roof edge takes longer than a window latch.
+ function line(...points){
+   const path=[points[0]];
+   for(let i=1;i<points.length;i++){
+     const [x,y]=points[i-1],[a,b]=points[i],n=Math.ceil(Math.hypot(a-x,b-y)/4);
+     for(let j=1;j<=n;j++){
+       const u=j/n,r=.78*Math.sin(Math.PI*u);
+       path.push([mix(x,a,u)+r*Math.sin(i+x),mix(y,b,u)+r*Math.cos(y)]);
+     }
    }
    strokes.push(path);
- };
- arc(160,100,83,13,.26,3.03);
- arc(160,48,91,48,.02,3.12);
- arc(160,49,91,15);
- arc(159,52,85,12,.09,3.07);
- arc(157,42,30,21,3.05,6.47);
- line([122,47],[134,44],[143,47],[160,43],[182,48],[197,44]);
- for(const side of [-1,1]){
-   const p=(u,v)=>[160+side*u,v];
-   arc(160+side*120,76,10,17,0,TAU,-side*.49);
-   line(p(127,61),p(142,32),p(149,17),p(153,14),p(156,17),p(154,23),p(131,63));
-   line(p(115,86),p(120,80),p(123,74));
-   line(p(65,69),p(55,77),p(44,82));
-   line(p(56,69),p(46,76));
  }
- line([66,113],[124,117],[231,114],[244,111]);
+ // Two receding shop fronts meet under a tiled eave.
+ line([73,35],[110,22],[163,7],[210,19],[251,31],[246,34],[163,13],[78,38]);
+ line([162,14],[163,57],[162,107]);
+ for(const side of [-1,1]){
+   const p=(u,v)=>[163+side*u,v+(63-v)*u/250];
+   line(p(79,16),p(80,106),p(0,108));
+   for(const u of side===1?[14,43,63]:[11,38,61]){
+     const w=u<60?15:12;
+     line(p(u,48),p(u,25),p(u+w/2,22),p(u+w,25),p(u+w,48),p(u,48));
+     line(p(u+w/2,23),p(u+w/2,47));
+   }
+   if(side===1){
+     line(p(8,49),p(7,39),p(63,40),p(62,50),p(8,49));
+     for(let i=12;i<63;i+=6)line(p(i,40),p(i,49));
+   }
+   line(p(0,53),p(81,54),p(86,67),p(0,68),p(0,53));
+   for(let i=9;i<81;i+=10)line(p(i,54),p(i+3,67));
+   line(p(7,106),p(7,69),p(72,69),p(72,105));
+   line(p(31,69),p(31,106));
+   line(p(32,94),p(72,93));
+   line(p(46,89),p(56,76));
+   line(p(57,85),p(62,79));
+   const top=side===1?47:31;
+   line(p(83,top),p(111,top+3),p(112,103),p(82,105));
+   line(p(83,65),p(113,65));
+   line(p(91,65),p(91,96));
+   line(p(113,53),p(135,51),p(135,99),p(113,102));
+   line(p(1,114),p(86,110),p(151,96));
+ }
+ // A street lamp, a curb and a few broken paving lines.
+ line([54,111],[55,55],[50,41],[61,41],[55,55]);
+ line([48,40],[55,33],[63,41]);
+ line([56,33],[55,28]);
+ line([45,112],[65,112]);
+ line([77,119],[109,117]);line([231,116],[257,114]);
+ line([133,122],[171,118],[186,119]);
  return strokes;
 })();
 const sketchLength=sketchStrokes.reduce((a,b)=>a+b.length,0);
-function haytaliSketch(ctx,fraction=1){
+function saraySketch(ctx,fraction=1){
  let count=Math.max(1,Math.round(sketchLength*fraction)),tip;
- ctx.save();ctx.lineWidth=2.65;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle='#24485b';
+ ctx.save();ctx.lineWidth=1.86;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle='#24485b';
  for(const path of sketchStrokes){
    ctx.beginPath();ctx.moveTo(...path[0]);
    for(const point of path){
@@ -24183,7 +24222,7 @@ function interiorDetails({root,I,zone,ovalBlock,box,pole,ball,edge,block,print,b
          }
          if(sketch>0){
            c.save();c.translate(110,373);
-           q.tip=haytaliSketch(c,sketch);
+           q.tip=saraySketch(c,sketch);
            c.restore();
          }
          inkPage.needsUpdate=true;leaf.material.map=inkPage;
@@ -24775,7 +24814,7 @@ function interiorDetails({root,I,zone,ovalBlock,box,pole,ball,edge,block,print,b
  return {build,curtain,seat,sectional,guitar,kitchen,sittingRoom,diningRoom,fireplace,piano,plant};
 }
 
-return {haytaliSketch,interiorDetails};
+return {saraySketch,interiorDetails};
 })();
 const {stairPlans,stairAt,stairLevel,floorPanels,buildStairs,gardenSteps,buildGardenSteps}=(()=>{
 
@@ -27185,7 +27224,7 @@ function sundayGame({scene,geo,chunks,city,figure,orbit,menu,inset,canvas,camera
  const fieldbook=get('fieldbook');
  const reduceMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  let spread=0,pages=[];
- const bookplate=Symbol('Affan');
+ const bookplate=Symbol('Saray');
  function turnPage(direction){
    const next=clamp(spread+direction,0,Math.max(0,Math.ceil(pages.length/2)-1));
    if(next===spread&&direction)return;
@@ -27198,11 +27237,21 @@ function sundayGame({scene,geo,chunks,city,figure,orbit,menu,inset,canvas,camera
        const plate=cell('div','bookplate','',leaf);
        cell('h2','','Bir Şehrin Hafızası',plate);
        cell('p','cityName','Antakya',plate);
+       // Use the player's actual morning and evening shots. If storage was
+       // full or a picture is missing, the ink drawing still stands on its own.
+       const pair=['corner','lights'];
+       if(pair.every(id=>d.album[id]?.[0])){
+         const strip=cell('div','cornerPhotos','',plate);
+         for(const id of pair){
+           const img=cell('img','','',strip);
+           img.alt=photos[id];img.src=d.album[id][0];
+         }
+       }
        const picture=document.createElement('canvas');
        picture.width=640;picture.height=256;
-       picture.setAttribute('aria-label','Caroline’ın çizdiği bir kâse haytalı ve iki kaşık');
+       picture.setAttribute('aria-label','Caroline’ın çizdiği Saray Caddesi’ndeki köşe');
        const pen=picture.getContext('2d');
-       pen.scale(2,2);haytaliSketch(pen);plate.append(picture);
+       pen.scale(2,2);saraySketch(pen);plate.append(picture);
        cell('p','signed','Caroline',plate);
      }else if(entry){
        const [chapter,body,time]=entry;
